@@ -1,0 +1,6 @@
+build/
+dist/
+scripts/llvm-path.txt
+
+/TMP
+/ETC
