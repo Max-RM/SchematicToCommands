@@ -13,6 +13,8 @@ BEGIN
       VALUE "FileDescription", "Schematic to Bedrock commands"
       VALUE "ProductName", "SchematicToCommands"
       VALUE "FileVersion", "1.0.0"
+      VALUE "LegalCopyright", "Copyright (c) 2026 TNT ENTERTAINMENT Inc"
+      VALUE "CompanyName", "TNT ENTERTAINMENT Inc"
     END
   END
   BLOCK "VarFileInfo"

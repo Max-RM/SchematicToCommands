@@ -230,15 +230,36 @@ void testSchematicCommands() {
 
     uint8_t pairBlocks[2] = {1, 1};
     uint8_t pairData[2] = {0, 0};
-    uint8_t pairAdd = 0x10;  // even low nibble 0, odd high nibble 1
+    uint8_t pairAdd = 0x10;  // even index reads the high nibble
     auto nibbled = makeSchematic(2, 1, 1, "Pocket", pairBlocks, pairData, &pairAdd, 1);
     sch = readSchematicBytes(nibbled.data(), nibbled.size());
-    check(sch.blocks[0] == 1 && sch.blocks[1] == 257, "nibble AddBlocks order");
+    check(sch.blocks[0] == 257 && sch.blocks[1] == 1, "nibble AddBlocks order");
     opt = ConvertOptions{};
-    expectText("nibble keeps low id", sch, opt, "/setblock ~ ~ ~ stone\n");
+    expectText("nibble keeps low id", sch, opt,
+               "/setblock ~ ~ ~ prismarine_stairs\n"
+               "/setblock ~1 ~ ~ stone\n");
+
+    uint8_t dioBlocks[2] = {169, 1};
+    uint8_t dioData[2] = {2, 0};
+    uint8_t dioAdd = 0x10;
+    auto dio = makeSchematic(2, 1, 1, "Pocket", dioBlocks, dioData, &dioAdd, 1);
+    sch = readSchematicBytes(dio.data(), dio.size());
+    check(sch.blocks[0] == 425, "diorite stairs id");
+    expectText("diorite stairs", sch, opt,
+               "/setblock ~ ~ ~ diorite_stairs 2\n"
+               "/setblock ~1 ~ ~ stone\n");
+
+    uint8_t late[3] = {9, 12, 1};
+    uint8_t lateData[3] = {};
+    auto lateFile = makeSchematic(3, 1, 1, "Pocket", late, lateData, nullptr, 0);
+    sch = readSchematicBytes(lateFile.data(), lateFile.size());
+    expectText("fluids last", sch, opt,
+               "/setblock ~2 ~ ~ stone\n"
+               "/setblock ~1 ~ ~ sand\n"
+               "/setblock ~ ~ ~ water\n");
 
     uint8_t low = 137;
-    uint8_t hi = 1;
+    uint8_t hi = 15;
     auto added = makeSchematic(1, 1, 1, "Pocket", &low, &d0, &hi, 1);
     sch = readSchematicBytes(added.data(), added.size());
     ConvertResult unmapped = convertSchematic(sch, ConvertOptions{});

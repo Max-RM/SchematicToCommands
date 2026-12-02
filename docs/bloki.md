@@ -21,7 +21,7 @@ powershell -ExecutionPolicy Bypass -File tools\gen_block_tables.ps1 ^
 
 `Materials` равен `Pocket`, `PE` или `Bedrock`, либо в окне выбрано «Pocket (Bedrock)».
 
-Имя = `pocketBlockName(id)`, data из файла не переводится. Id вне 0…255 и пять заглушек без имени — неизвестные: 210, 211, 212, 230, 242.
+Имя = `pocketBlockName(id)`, data из файла не переводится. Id 0…255 берутся из старой таблицы команд (`wool`, `log`, `stone_slab`). Id 256…4095, которые даёт `AddBlocks`, берутся из числового списка Bedrock 1.16: `425` это `diorite_stairs`, `429` это `polished_andesite_stairs`, `438` это `smooth_stone`. Пять заглушек без имени внутри 0…255: 210, 211, 212, 230, 242.
 
 Опорные id, на которых расходится с Java:
 

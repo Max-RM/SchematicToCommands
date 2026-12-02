@@ -22,8 +22,8 @@
 ## Куда кладётся результат
 
 ```
-dist\x64\SchematicToCommands.exe
-dist\x64\SchematicToCommands_cli.exe
+dist\x64\SchematicToCommands_x64.exe
+dist\x64\SchematicToCommands_cli_x64.exe
 dist\x86\...
 dist\ARM64\...
 dist\ARM32\...
@@ -49,7 +49,7 @@ x86 и x64 не должны требовать Universal CRT. Обычный `l
 Проверка после сборки:
 
 ```bat
-C:\llvm-mingw\bin\llvm-objdump.exe -p dist\x64\SchematicToCommands_cli.exe
+C:\llvm-mingw\bin\llvm-objdump.exe -p dist\x64\SchematicToCommands_cli_x64.exe
 ```
 
 В импорте должны быть `msvcrt.dll` и `KERNEL32.dll`, без `api-ms-win-crt-*`. `MajorSubsystemVersion` / `MinorSubsystemVersion` — 6 и 1.

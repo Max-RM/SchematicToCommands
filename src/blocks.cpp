@@ -1,10 +1,33 @@
 #include "blocks.hpp"
 
+#include <cstdint>
+
 #include "block_tables.inc"
+#include "pocket_ext.inc"
+
+namespace {
+
+// kPocketExt is generated in ascending id order, so a binary search is safe
+// and keeps large Pocket schematics (many flattened ids above 255) fast.
+const char* pocketExtName(int blockId) {
+    int lo = 0;
+    int hi = kPocketExtCount - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        uint16_t id = kPocketExt[mid].id;
+        if (id == static_cast<uint16_t>(blockId)) return kPocketExt[mid].name;
+        if (id < blockId) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return nullptr;
+}
+
+}  // namespace
 
 const char* pocketBlockName(int blockId) {
-    if (blockId < 0 || blockId > 255) return nullptr;
-    return kPocketNames[blockId];
+    if (blockId < 0 || blockId > 0xFFFF) return nullptr;
+    if (blockId <= 255) return kPocketNames[blockId];
+    return pocketExtName(blockId);
 }
 
 bool mapAlphaBlock(int blockId, int data, const char** name, int* outData) {

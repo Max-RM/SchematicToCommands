@@ -45,10 +45,10 @@ BlockPalette paletteFromMaterials(const std::string& materials, bool& unknown) {
 
 uint16_t extraIdAt(const std::vector<uint8_t>& extra, size_t index, bool nibble) {
     if (!nibble) return extra[index];
-    // MCEdit packs two extra id nibbles per byte: even index in the low nibble.
+    // Schematic spec: even index is the high nibble, odd index is the low nibble.
     uint8_t packed = extra[index >> 1];
-    if ((index & 1u) == 0) return static_cast<uint16_t>(packed & 0x0F);
-    return static_cast<uint16_t>((packed >> 4) & 0x0F);
+    if ((index & 1u) == 0) return static_cast<uint16_t>((packed >> 4) & 0x0F);
+    return static_cast<uint16_t>(packed & 0x0F);
 }
 
 }  // namespace

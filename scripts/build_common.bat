@@ -100,14 +100,14 @@ if "%WIN7%"=="1" (
 set "COMMON=-std=c++17 -O2 -ffunction-sections -fdata-sections -finput-charset=utf-8 -DNOMINMAX -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -municode -static"
 set "SRC=%ROOT%\src\i18n.cpp %ROOT%\src\inflate.cpp %ROOT%\src\nbt.cpp %ROOT%\src\schematic.cpp %ROOT%\src\blocks.cpp %ROOT%\src\convert.cpp %ROOT%\src\win7_crt.cpp"
 
-"%CC%" %COMMON% %EXTRADEF% %EXTRALIB% %SRC% "%ROOT%\src\self_test.cpp" "%ROOT%\src\cli.cpp" "%RESOBJ%" -lshell32 -luser32 -Wl,--gc-sections "-Wl,-subsystem,%SUBCON%" -s -o "%DIST%\SchematicToCommands_cli.exe"
+"%CC%" %COMMON% %EXTRADEF% %EXTRALIB% %SRC% "%ROOT%\src\self_test.cpp" "%ROOT%\src\cli.cpp" "%RESOBJ%" -lshell32 -luser32 -Wl,--gc-sections "-Wl,-subsystem,%SUBCON%" -s -o "%DIST%\SchematicToCommands_cli_%ARCH%.exe"
 if errorlevel 1 (
     echo CLI build failed.
     if not defined NOPAUSE pause
     exit /b 1
 )
 
-"%CC%" %COMMON% %EXTRADEF% %EXTRALIB% -mwindows %SRC% "%ROOT%\src\gui.cpp" "%RESOBJ%" -lcomctl32 -lcomdlg32 -lgdi32 -lshell32 -luser32 -Wl,--gc-sections "-Wl,-subsystem,%SUBGUI%" -s -o "%DIST%\SchematicToCommands.exe"
+"%CC%" %COMMON% %EXTRADEF% %EXTRALIB% -mwindows %SRC% "%ROOT%\src\gui.cpp" "%RESOBJ%" -lcomctl32 -lcomdlg32 -lgdi32 -lshell32 -luser32 -Wl,--gc-sections "-Wl,-subsystem,%SUBGUI%" -s -o "%DIST%\SchematicToCommands_%ARCH%.exe"
 if errorlevel 1 (
     echo GUI build failed.
     if not defined NOPAUSE pause
@@ -115,7 +115,7 @@ if errorlevel 1 (
 )
 
 echo Built:
-echo   %DIST%\SchematicToCommands.exe
-echo   %DIST%\SchematicToCommands_cli.exe
+echo   %DIST%\SchematicToCommands_%ARCH%.exe
+echo   %DIST%\SchematicToCommands_cli_%ARCH%.exe
 if not defined NOPAUSE pause
 exit /b 0

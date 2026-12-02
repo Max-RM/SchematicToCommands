@@ -3,7 +3,18 @@
 #include "blocks.hpp"
 #include "i18n.hpp"
 
+#include <cstring>
+
 namespace {
+
+bool fallingName(const char* name) {
+    if (!name) return false;
+    return std::strcmp(name, "sand") == 0 || std::strcmp(name, "gravel") == 0 || std::strcmp(name, "anvil") == 0 ||
+           std::strcmp(name, "dragon_egg") == 0 || std::strcmp(name, "concretePowder") == 0 ||
+           std::strcmp(name, "concrete_powder") == 0 || std::strcmp(name, "scaffolding") == 0 ||
+           std::strcmp(name, "pointed_dripstone") == 0 || std::strcmp(name, "suspicious_sand") == 0 ||
+           std::strcmp(name, "suspicious_gravel") == 0;
+}
 
 void appendInt(std::string& out, int64_t value) {
     if (value == 0) {
@@ -61,6 +72,7 @@ public:
         dataOf.assign(n, 0);
         visited.assign(n, 0);
         holeAir.assign(n, 0);
+        phase.assign(n, kPassNormal);
         names.push_back(nullptr);
         for (int y = 0; y < sch.height; y++) {
             for (int z = 0; z < sch.length; z++) {
@@ -83,8 +95,10 @@ public:
         for (uint16_t name : nameOf) {
             if (name != 0) result.placed++;
         }
-        if (opt.optimize) emitOptimized(result);
-        else emitPlain(result);
+        for (pass = kPassNormal; pass <= kPassFluid; ++pass) {
+            if (opt.optimize) emitOptimized(result);
+            else emitPlain(result);
+        }
         return result;
     }
 
@@ -95,6 +109,24 @@ private:
     std::vector<uint8_t> dataOf;
     std::vector<uint8_t> visited;
     std::vector<uint8_t> holeAir;
+    std::vector<uint8_t> phase;
+    uint8_t pass = kPassNormal;
+
+    static constexpr uint8_t kPassNormal = 0;
+    static constexpr uint8_t kPassFalling = 1;
+    static constexpr uint8_t kPassFluid = 2;
+
+    uint8_t phaseOf(int id, const char* name) const {
+        if ((isWaterBlockId(id) && opt.includeWater) || (isLavaBlockId(id) && opt.includeLava)) return kPassFluid;
+        if (fallingName(name)) return kPassFalling;
+        return kPassNormal;
+    }
+
+    bool blocksThisPass(size_t index) const {
+        if (holeAir[index]) return pass == kPassNormal;
+        if (nameOf[index] == 0) return false;
+        return phase[index] == pass;
+    }
     std::vector<const char*> names;
     int skippedAir = 0;
     int skippedWater = 0;
@@ -154,6 +186,7 @@ private:
         }
         nameOf[index] = intern(name);
         dataOf[index] = static_cast<uint8_t>(outData);
+        phase[index] = phaseOf(id, name);
     }
 
     bool same(int x, int y, int z, uint16_t name, uint8_t data) const {
@@ -249,7 +282,7 @@ private:
             for (int z = 0; z < sch.length; z++) {
                 for (int x = 0; x < sch.width; x++) {
                     size_t i = sch.index(x, y, z);
-                    if (nameOf[i] == 0) continue;
+                    if (!blocksThisPass(i) || nameOf[i] == 0) continue;
                     emitBox(result, Box{x, y, z, x, y, z}, names[nameOf[i]], dataOf[i]);
                 }
             }
@@ -261,7 +294,7 @@ private:
             for (int z = box.z0; z <= box.z1; z++) {
                 for (int x = box.x0; x <= box.x1; x++) {
                     size_t i = sch.index(x, y, z);
-                    if (nameOf[i] == 0 && !holeAir[i]) return true;
+                    if (!blocksThisPass(i) && !(holeAir[i] && pass == kPassNormal)) return true;
                     if (visited[i] && (nameOf[i] != name || dataOf[i] != data)) return true;
                 }
             }
@@ -276,7 +309,7 @@ private:
                     size_t i = sch.index(x, y, z);
                     if (nameOf[i] == name && dataOf[i] == data) {
                         visited[i] = 1;
-                    } else if (holeAir[i]) {
+                    } else if (holeAir[i] && pass == kPassNormal) {
                         nameOf[i] = intern(pocketBlockName(0));
                         dataOf[i] = 0;
                         holeAir[i] = 0;
@@ -301,7 +334,7 @@ private:
             for (int z = 0; z < sch.length; z++) {
                 for (int x = 0; x < sch.width; x++) {
                     size_t i = sch.index(x, y, z);
-                    if (visited[i] || nameOf[i] == 0) continue;
+                    if (visited[i] || nameOf[i] == 0 || phase[i] != pass) continue;
                     any = true;
                     size_t key = static_cast<size_t>(nameOf[i]) * 256u + dataOf[i];
                     int id = slot[key];
@@ -356,7 +389,7 @@ private:
             for (int z = 0; z < sch.length; z++) {
                 for (int x = 0; x < sch.width; x++) {
                     size_t i = sch.index(x, y, z);
-                    if (visited[i] || nameOf[i] == 0) continue;
+                    if (visited[i] || nameOf[i] == 0 || phase[i] != pass) continue;
                     Box best = grow(x, y, z, 0);
                     int64_t bestVol = boxVolume(best);
                     for (int perm = 1; perm < 6; perm++) {

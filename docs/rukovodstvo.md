@@ -4,7 +4,7 @@
 
 ## Окно
 
-`SchematicToCommands.exe`
+`SchematicToCommands_x64.exe` (и `_x86`, `_ARM64`, `_ARM32`)
 
 1. Поле «Файл» или кнопка «Обзор...». Файл можно перетащить в окно.
 2. Координаты.
@@ -40,9 +40,9 @@
 ## Командная строка
 
 ```text
-SchematicToCommands_cli.exe [параметры] <файл.schematic>
-SchematicToCommands_cli.exe --self-test
-SchematicToCommands_cli.exe -h
+SchematicToCommands_cli_x64.exe [параметры] <файл.schematic>
+SchematicToCommands_cli_x64.exe --self-test
+SchematicToCommands_cli_x64.exe -h
 ```
 
 Команды идут в stdout, одна команда на строку. Сводка (размер, число команд, предупреждения) идёт в stderr, чтобы `> commands.txt` сохранил только команды.
@@ -69,7 +69,7 @@ SchematicToCommands_cli.exe -h
 Пример для NPC, если слэш мешает:
 
 ```bat
-SchematicToCommands_cli.exe --no-slash --absolute 100 64 100 house.schematic -o house.txt
+SchematicToCommands_cli_x64.exe --no-slash --absolute 100 64 100 house.schematic -o house.txt
 ```
 
 Код возврата: 0 при успехе и при успешном self-test, 1 при ошибке разбора или неизвестном параметре. Неизвестные id блоков ошибкой не считаются: команды для них нет, id написаны в stderr.
