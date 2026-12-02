@@ -258,6 +258,45 @@ void testSchematicCommands() {
                "/setblock ~1 ~ ~ sand\n"
                "/setblock ~ ~ ~ water\n");
 
+    uint8_t orderBlocks[8] = {1, 55, 50, 152, 76, 33, 12, 9};
+    uint8_t orderData[8] = {};
+    auto orderFile = makeSchematic(8, 1, 1, "Pocket", orderBlocks, orderData, nullptr, 0);
+    sch = readSchematicBytes(orderFile.data(), orderFile.size());
+    expectText("piston and redstone after the shell", sch, opt,
+               "/setblock ~ ~ ~ stone\n"
+               "/setblock ~1 ~ ~ redstone_wire\n"
+               "/setblock ~2 ~ ~ torch\n"
+               "/setblock ~3 ~ ~ redstone_block\n"
+               "/setblock ~4 ~ ~ redstone_torch\n"
+               "/setblock ~5 ~ ~ piston\n"
+               "/setblock ~6 ~ ~ sand\n"
+               "/setblock ~7 ~ ~ water\n");
+
+    // 411 sea pickle and 415 bubble column: low byte plus high nibble 1.
+    // even index = high nibble, odd index = low nibble.
+    uint8_t pickleBlocks[6] = {155, 155, 155, 155, 159, 1};
+    uint8_t pickleData[6] = {0, 1, 4, 8, 0, 0};
+    uint8_t pickleAdd[3] = {0x11, 0x11, 0x10};
+    auto pickleFile = makeSchematic(6, 1, 1, "Pocket", pickleBlocks, pickleData, pickleAdd, 3);
+    sch = readSchematicBytes(pickleFile.data(), pickleFile.size());
+    check(sch.blocks[0] == 411 && sch.blocks[4] == 415, "sea pickle and bubble ids");
+    opt.optimize = false;
+    expectText("sea pickle dry and bubble as water", sch, opt,
+               "/setblock ~ ~ ~ sea_pickle 4\n"
+               "/setblock ~2 ~ ~ sea_pickle 4\n"
+               "/setblock ~3 ~ ~ sea_pickle 4\n"
+               "/setblock ~5 ~ ~ stone\n"
+               "/setblock ~1 ~ ~ sea_pickle 1\n"
+               "/setblock ~4 ~ ~ water\n");
+    opt.includeWater = false;
+    expectText("water off dries pickles and drops the column", sch, opt,
+               "/setblock ~ ~ ~ sea_pickle 4\n"
+               "/setblock ~1 ~ ~ sea_pickle 5\n"
+               "/setblock ~2 ~ ~ sea_pickle 4\n"
+               "/setblock ~3 ~ ~ sea_pickle 4\n"
+               "/setblock ~5 ~ ~ stone\n");
+    opt = ConvertOptions{};
+
     uint8_t low = 137;
     uint8_t hi = 15;
     auto added = makeSchematic(1, 1, 1, "Pocket", &low, &d0, &hi, 1);

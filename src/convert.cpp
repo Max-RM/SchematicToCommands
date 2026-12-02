@@ -7,13 +7,65 @@
 
 namespace {
 
+bool sameName(const char* name, const char* expected) {
+    return name && std::strcmp(name, expected) == 0;
+}
+
+bool endsWith(const char* name, const char* suffix) {
+    if (!name || !suffix) return false;
+    size_t n = std::strlen(name);
+    size_t s = std::strlen(suffix);
+    if (n < s) return false;
+    return std::strcmp(name + (n - s), suffix) == 0;
+}
+
 bool fallingName(const char* name) {
     if (!name) return false;
-    return std::strcmp(name, "sand") == 0 || std::strcmp(name, "gravel") == 0 || std::strcmp(name, "anvil") == 0 ||
-           std::strcmp(name, "dragon_egg") == 0 || std::strcmp(name, "concretePowder") == 0 ||
-           std::strcmp(name, "concrete_powder") == 0 || std::strcmp(name, "scaffolding") == 0 ||
-           std::strcmp(name, "pointed_dripstone") == 0 || std::strcmp(name, "suspicious_sand") == 0 ||
-           std::strcmp(name, "suspicious_gravel") == 0;
+    return sameName(name, "sand") || sameName(name, "gravel") || sameName(name, "anvil") ||
+           sameName(name, "dragon_egg") || sameName(name, "concretePowder") || sameName(name, "concrete_powder") ||
+           sameName(name, "scaffolding") || sameName(name, "pointed_dripstone") || sameName(name, "suspicious_sand") ||
+           sameName(name, "suspicious_gravel");
+}
+
+bool pistonName(const char* name) {
+    return sameName(name, "piston") || sameName(name, "sticky_piston") || sameName(name, "pistonArmCollision") ||
+           sameName(name, "sticky_piston_arm_collision");
+}
+
+bool redstonePowerName(const char* name) {
+    return sameName(name, "redstone_torch") || sameName(name, "unlit_redstone_torch") ||
+           sameName(name, "redstone_block");
+}
+
+// Blocks that pop if the block under them is not there yet, plus redstone dust.
+bool supportName(const char* name) {
+    if (!name || redstonePowerName(name)) return false;
+    if (sameName(name, "redstone_wire") || sameName(name, "torch") || sameName(name, "rail") ||
+        sameName(name, "golden_rail") || sameName(name, "detector_rail") || sameName(name, "activator_rail") ||
+        sameName(name, "ladder") || sameName(name, "vine") || sameName(name, "snow_layer") ||
+        sameName(name, "carpet") || sameName(name, "sapling") || sameName(name, "lever") ||
+        sameName(name, "flower_pot") || sameName(name, "waterlily") || sameName(name, "tripWire") ||
+        sameName(name, "tripwire") || sameName(name, "tripwire_hook") || sameName(name, "deadbush") ||
+        sameName(name, "tallgrass") || sameName(name, "yellow_flower") || sameName(name, "red_flower") ||
+        sameName(name, "brown_mushroom") || sameName(name, "red_mushroom") || sameName(name, "reeds") ||
+        sameName(name, "wheat") || sameName(name, "wooden_button") || sameName(name, "stone_button") ||
+        sameName(name, "wooden_pressure_plate") || sameName(name, "stone_pressure_plate") ||
+        sameName(name, "light_weighted_pressure_plate") || sameName(name, "heavy_weighted_pressure_plate")) {
+        return true;
+    }
+    return endsWith(name, "_torch") || endsWith(name, "_rail") || endsWith(name, "_carpet") ||
+           endsWith(name, "_button") || endsWith(name, "_pressure_plate") || endsWith(name, "_sign");
+}
+
+// Bedrock sea pickle: 0–3 are in water, 4–7 are dry, 8 and above behave as 0.
+// A bare name defaults to 0 and floods the build, so 0 (and 8+) become the dry pickle 4.
+// With water off, the other waterlogged counts become the matching dry count too.
+int seaPickleData(int data, bool includeWater) {
+    if (data < 0) data = 0;
+    if (data > 255) data = 255;
+    if (data >= 8) data = 0;
+    if (data <= 3 && (!includeWater || data == 0)) data += 4;
+    return data;
 }
 
 void appendInt(std::string& out, int64_t value) {
@@ -113,12 +165,19 @@ private:
     uint8_t pass = kPassNormal;
 
     static constexpr uint8_t kPassNormal = 0;
-    static constexpr uint8_t kPassFalling = 1;
-    static constexpr uint8_t kPassFluid = 2;
+    static constexpr uint8_t kPassSupport = 1;
+    static constexpr uint8_t kPassRedstone = 2;
+    static constexpr uint8_t kPassPiston = 3;
+    static constexpr uint8_t kPassFalling = 4;
+    static constexpr uint8_t kPassFluid = 5;
 
-    uint8_t phaseOf(int id, const char* name) const {
+    uint8_t phaseOf(int id, const char* name, int data) const {
         if ((isWaterBlockId(id) && opt.includeWater) || (isLavaBlockId(id) && opt.includeLava)) return kPassFluid;
+        if (sameName(name, "sea_pickle") && data <= 3) return kPassFluid;
         if (fallingName(name)) return kPassFalling;
+        if (pistonName(name)) return kPassPiston;
+        if (redstonePowerName(name)) return kPassRedstone;
+        if (supportName(name)) return kPassSupport;
         return kPassNormal;
     }
 
@@ -180,13 +239,23 @@ private:
             rememberUnmapped(id);
             return;
         }
+        if (sameName(name, "bubble_column")) {
+            if (!opt.includeWater) {
+                skippedWater++;
+                return;
+            }
+            // A bubble column command does not place the water it needs, so the cell becomes water.
+            name = pocketBlockName(9);
+            outData = 0;
+        }
+        if (sameName(name, "sea_pickle")) outData = seaPickleData(outData, opt.includeWater);
         if (outData < 0 || outData > 255) {
             rememberUnmapped(id);
             return;
         }
         nameOf[index] = intern(name);
         dataOf[index] = static_cast<uint8_t>(outData);
-        phase[index] = phaseOf(id, name);
+        phase[index] = phaseOf(id, name, outData);
     }
 
     bool same(int x, int y, int z, uint16_t name, uint8_t data) const {
@@ -268,7 +337,8 @@ private:
         }
         line.push_back(' ');
         line += name;
-        if (data != 0) {
+        // sea_pickle data 0 is waterlogged. Never drop the number for this block.
+        if (data != 0 || sameName(name, "sea_pickle")) {
             line.push_back(' ');
             appendInt(line, data);
         }

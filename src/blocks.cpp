@@ -58,7 +58,10 @@ bool mapAlphaBlock(int blockId, int data, const char** name, int* outData) {
 
 bool isAirBlockId(int blockId) { return blockId == 0; }
 
-bool isWaterBlockId(int blockId) { return blockId == 8 || blockId == 9; }
+bool isWaterBlockId(int blockId) {
+    // 8 flowing water, 9 water. 415 (low byte 0x9F) is a bubble column: it only exists inside water.
+    return blockId == 8 || blockId == 9 || blockId == 415;
+}
 
 bool isLavaBlockId(int blockId) { return blockId == 10 || blockId == 11; }
 
