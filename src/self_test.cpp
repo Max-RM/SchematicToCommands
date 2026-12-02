@@ -239,6 +239,13 @@ void testSchematicCommands() {
                "/setblock ~ ~ ~ prismarine_stairs\n"
                "/setblock ~1 ~ ~ stone\n");
 
+    uint8_t emptyAddBlock = 137;
+    uint8_t emptyAddByte = 0;
+    auto emptyAdd = makeSchematic(1, 1, 1, "Pocket", &emptyAddBlock, &d0, &emptyAddByte, 0);
+    sch = readSchematicBytes(emptyAdd.data(), emptyAdd.size());
+    check(sch.blocks[0] == 137, "empty AddBlocks keeps the low id");
+    expectText("empty AddBlocks", sch, opt, "/setblock ~ ~ ~ command_block\n");
+
     uint8_t dioBlocks[2] = {169, 1};
     uint8_t dioData[2] = {2, 0};
     uint8_t dioAdd = 0x10;
@@ -272,6 +279,16 @@ void testSchematicCommands() {
                "/setblock ~6 ~ ~ sand\n"
                "/setblock ~7 ~ ~ water\n");
 
+    uint8_t obsBlocks[4] = {251, 251, 251, 251};
+    uint8_t obsData[4] = {0, 1, 2, 5};
+    auto obsFile = makeSchematic(4, 1, 1, "Pocket", obsBlocks, obsData, nullptr, 0);
+    sch = readSchematicBytes(obsFile.data(), obsFile.size());
+    expectText("observer up and down swapped", sch, opt,
+               "/setblock ~ ~ ~ observer 1\n"
+               "/setblock ~1 ~ ~ observer\n"
+               "/setblock ~2 ~ ~ observer 2\n"
+               "/setblock ~3 ~ ~ observer 5\n");
+
     // 411 sea pickle and 415 bubble column: low byte plus high nibble 1.
     // even index = high nibble, odd index = low nibble.
     uint8_t pickleBlocks[6] = {155, 155, 155, 155, 159, 1};
@@ -283,10 +300,18 @@ void testSchematicCommands() {
     opt.optimize = false;
     expectText("sea pickle dry and bubble as water", sch, opt,
                "/setblock ~ ~ ~ sea_pickle 4\n"
+               "/setblock ~1 ~ ~ sea_pickle 5\n"
                "/setblock ~2 ~ ~ sea_pickle 4\n"
                "/setblock ~3 ~ ~ sea_pickle 4\n"
                "/setblock ~5 ~ ~ stone\n"
+               "/setblock ~4 ~ ~ water\n");
+    opt.dryWaterlogged = false;
+    expectText("waterlogged pickles kept", sch, opt,
+               "/setblock ~2 ~ ~ sea_pickle 4\n"
+               "/setblock ~5 ~ ~ stone\n"
+               "/setblock ~ ~ ~ sea_pickle 0\n"
                "/setblock ~1 ~ ~ sea_pickle 1\n"
+               "/setblock ~3 ~ ~ sea_pickle 0\n"
                "/setblock ~4 ~ ~ water\n");
     opt.includeWater = false;
     expectText("water off dries pickles and drops the column", sch, opt,

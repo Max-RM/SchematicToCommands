@@ -26,7 +26,7 @@ Inflate реализован в `src/inflate.cpp`: stored, fixed Huffman и dyna
 | `Blocks` | byte array | да | младший байт id, длина = Width·Height·Length |
 | `Data` | byte array | нет | data/метаданные, та же длина. Нет тега — везде 0 |
 | `Materials` | string | нет | `Pocket` / `PE` / `Bedrock` → палитра Pocket. `Alpha` / `Classic` / `Java` / `PC` → Alpha. Нет тега или неизвестная строка → Alpha, об этом пишется в сводке |
-| `AddBlocks` | byte array | нет | старший байт id. Если длина равна числу клеток, id = `(AddBlocks[i] << 8) \| Blocks[i]`. Если длина равна `(клеток+1)/2`, два id упакованы в один байт: чётный индекс — старшие 4 бита, нечётный — младшие |
+| `AddBlocks` | byte array | нет | старший байт id. Пустой массив значит, что старшего байта нет. Если длина равна числу клеток, id = `(AddBlocks[i] << 8) \| Blocks[i]`. Если длина равна `(клеток+1)/2`, два id упакованы в один байт: чётный индекс — старшие 4 бита, нечётный — младшие |
 | `Add` | byte array | нет | то же, что `AddBlocks`, если `AddBlocks` нет |
 
 `Entities`, `TileEntities`, `TileTicks` читаются как обычный NBT и на команды не влияют. Текст командного блока, содержимое сундука, эффекты и прочий NBT в Bedrock командой постановки блока не задаются.

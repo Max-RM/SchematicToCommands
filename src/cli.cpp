@@ -100,6 +100,9 @@ void printHelp() {
             "Which blocks to place:\n"
             "  --air / --no-air           air, skipped by default\n"
             "  --water / --no-water       water (id 8 and 9), placed by default\n"
+            "  --dry-waterlogged          place waterlogged blocks dry, on by default\n"
+            "                             sea pickle 0 1 2 3 become 4 5 6 7\n"
+            "  --no-dry-waterlogged       keep waterlogged data from the schematic\n"
             "  --lava / --no-lava         lava (id 10 and 11), placed by default\n"
             "  --structure-void / --no-structure-void\n"
             "                             structure void (id 217), skipped by default\n"
@@ -133,6 +136,9 @@ void printHelp() {
         "Какие блоки ставить:\n"
         "  --air / --no-air           воздух, по умолчанию не ставить\n"
         "  --water / --no-water       вода (id 8 и 9), по умолчанию ставить\n"
+        "  --dry-waterlogged          заболоченные блоки ставить сухими, по умолчанию включено\n"
+        "                             морской огурец 0 1 2 3 становится 4 5 6 7\n"
+        "  --no-dry-waterlogged       оставить заболоченное data из схемы\n"
         "  --lava / --no-lava         лава (id 10 и 11), по умолчанию ставить\n"
         "  --structure-void / --no-structure-void\n"
         "                             структурная пустота (id 217), по умолчанию не ставить\n"
@@ -243,6 +249,14 @@ int wmain(int argc, wchar_t** argv) {
             }
             if (isOpt(arg, L"--no-water")) {
                 options.includeWater = false;
+                continue;
+            }
+            if (isOpt(arg, L"--dry-waterlogged")) {
+                options.dryWaterlogged = true;
+                continue;
+            }
+            if (isOpt(arg, L"--no-dry-waterlogged")) {
+                options.dryWaterlogged = false;
                 continue;
             }
             if (isOpt(arg, L"--lava")) {

@@ -79,7 +79,9 @@ Schematic readSchematicBytes(const uint8_t* data, size_t size) {
     const std::vector<uint8_t>* extra = nullptr;
     bool nibble = false;
     if (addBlocks) {
-        if (addBlocks->size() == cells) {
+        if (addBlocks->empty()) {
+            // Exporters write an empty array when no id needs a high byte.
+        } else if (addBlocks->size() == cells) {
             extra = addBlocks;
         } else if (addBlocks->size() == (cells + 1) / 2) {
             extra = addBlocks;
@@ -88,7 +90,8 @@ Schematic readSchematicBytes(const uint8_t* data, size_t size) {
             fail(tr("AddBlocks length does not match the schematic", "Длина AddBlocks не совпадает со схемой"));
         }
     } else if (add) {
-        if (add->size() == cells) {
+        if (add->empty()) {
+        } else if (add->size() == cells) {
             extra = add;
         } else if (add->size() == (cells + 1) / 2) {
             extra = add;

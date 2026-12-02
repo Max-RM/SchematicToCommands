@@ -57,15 +57,24 @@ bool supportName(const char* name) {
            endsWith(name, "_button") || endsWith(name, "_pressure_plate") || endsWith(name, "_sign");
 }
 
-// Bedrock sea pickle: 0–3 are in water, 4–7 are dry, 8 and above behave as 0.
-// A bare name defaults to 0 and floods the build, so 0 (and 8+) become the dry pickle 4.
-// With water off, the other waterlogged counts become the matching dry count too.
-int seaPickleData(int data, bool includeWater) {
+// Bedrock sea pickle: 0–3 are in water, 4–7 are the same counts without water, 8+ behaves as 0.
+// Schematics often store the wet values even where the build is dry, and the command then floods.
+// The default dries them: 0→4, 1→5, 2→6, 3→7. Water off does the same, so a pickle cannot spread water.
+int seaPickleData(int data, bool includeWater, bool dryWaterlogged) {
     if (data < 0) data = 0;
     if (data > 255) data = 255;
     if (data >= 8) data = 0;
-    if (data <= 3 && (!includeWater || data == 0)) data += 4;
+    if (data <= 3 && (dryWaterlogged || !includeWater)) data += 4;
     return data;
+}
+
+// Schematic 0 is down and 1 is up. A Bedrock command with those numbers faces
+// the other way on Y, so the two values are swapped. Facing 2–5 stays.
+int observerData(int data) {
+    int facing = data & 7;
+    if (facing == 0) facing = 1;
+    else if (facing == 1) facing = 0;
+    return (data & ~7) | facing;
 }
 
 void appendInt(std::string& out, int64_t value) {
@@ -248,7 +257,8 @@ private:
             name = pocketBlockName(9);
             outData = 0;
         }
-        if (sameName(name, "sea_pickle")) outData = seaPickleData(outData, opt.includeWater);
+        if (sameName(name, "sea_pickle")) outData = seaPickleData(outData, opt.includeWater, opt.dryWaterlogged);
+        if (sameName(name, "observer")) outData = observerData(outData);
         if (outData < 0 || outData > 255) {
             rememberUnmapped(id);
             return;

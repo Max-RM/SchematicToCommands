@@ -51,6 +51,7 @@ std::string status = formatStatusRu(schematic, result, options);
 | `optimize` | `true` |
 | `includeAir` | `false` |
 | `includeWater` | `true` |
+| `dryWaterlogged` | `true`. Морской огурец 0–3 становится 4–7. При `includeWater == false` сухой перевод делается и если флаг снят |
 | `includeLava` | `true` |
 | `includeStructureVoid` | `false` |
 | `leadingSlash` | `true` |

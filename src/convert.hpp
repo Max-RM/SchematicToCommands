@@ -14,6 +14,8 @@ struct ConvertOptions {
     bool optimize = true;
     bool includeAir = false;
     bool includeWater = true;
+    // Sea pickle data 0–3 is waterlogged. On by default, those become the dry values 4–7.
+    bool dryWaterlogged = true;
     bool includeLava = true;
     bool includeStructureVoid = false;
     bool leadingSlash = true;

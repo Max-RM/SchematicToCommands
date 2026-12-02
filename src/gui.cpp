@@ -25,6 +25,7 @@ enum {
     IDC_Y,
     IDC_Z,
     IDC_OPT,
+    IDC_DRY,
     IDC_AIR,
     IDC_WATER,
     IDC_LAVA,
@@ -213,6 +214,8 @@ void layout(App* app) {
     placeCheck(IDC_WATER, 60);
     placeCheck(IDC_LAVA, 60);
     placeCheck(IDC_VOID, 180);
+    y += row + scale(app, 4);
+    MoveWindow(GetDlgItem(app->hwnd, IDC_DRY), m, y, w - m * 2, row, TRUE);
     y += row + scale(app, 6);
     MoveWindow(GetDlgItem(app->hwnd, 2005), m, y + scale(app, 3), scale(app, 70), row, TRUE);
     MoveWindow(GetDlgItem(app->hwnd, IDC_PALETTE), m + scale(app, 74), y, scale(app, 180), scale(app, 200), TRUE);
@@ -310,6 +313,7 @@ void convertNow(App* app) {
         opt.optimize = SendMessageW(GetDlgItem(app->hwnd, IDC_OPT), BM_GETCHECK, 0, 0) == BST_CHECKED;
         opt.includeAir = SendMessageW(GetDlgItem(app->hwnd, IDC_AIR), BM_GETCHECK, 0, 0) == BST_CHECKED;
         opt.includeWater = SendMessageW(GetDlgItem(app->hwnd, IDC_WATER), BM_GETCHECK, 0, 0) == BST_CHECKED;
+        opt.dryWaterlogged = SendMessageW(GetDlgItem(app->hwnd, IDC_DRY), BM_GETCHECK, 0, 0) == BST_CHECKED;
         opt.includeLava = SendMessageW(GetDlgItem(app->hwnd, IDC_LAVA), BM_GETCHECK, 0, 0) == BST_CHECKED;
         opt.includeStructureVoid = SendMessageW(GetDlgItem(app->hwnd, IDC_VOID), BM_GETCHECK, 0, 0) == BST_CHECKED;
         opt.leadingSlash = SendMessageW(GetDlgItem(app->hwnd, IDC_SLASH), BM_GETCHECK, 0, 0) == BST_CHECKED;
@@ -399,7 +403,9 @@ LRESULT CALLBACK wndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         make(hwnd, L"BUTTON", trw(L"Water", L"Вода"), BS_AUTOCHECKBOX | WS_TABSTOP, IDC_WATER, app->ui);
         make(hwnd, L"BUTTON", trw(L"Lava", L"Лава"), BS_AUTOCHECKBOX | WS_TABSTOP, IDC_LAVA, app->ui);
         make(hwnd, L"BUTTON", trw(L"Structure void", L"Структурная пустота"), BS_AUTOCHECKBOX | WS_TABSTOP, IDC_VOID, app->ui);
+        make(hwnd, L"BUTTON", trw(L"Place waterlogged blocks dry", L"Заболоченные блоки ставить сухими"), BS_AUTOCHECKBOX | WS_TABSTOP, IDC_DRY, app->ui);
         SendMessageW(GetDlgItem(hwnd, IDC_OPT), BM_SETCHECK, BST_CHECKED, 0);
+        SendMessageW(GetDlgItem(hwnd, IDC_DRY), BM_SETCHECK, BST_CHECKED, 0);
         SendMessageW(GetDlgItem(hwnd, IDC_SLASH), BM_SETCHECK, BST_CHECKED, 0);
         SendMessageW(GetDlgItem(hwnd, IDC_WATER), BM_SETCHECK, BST_CHECKED, 0);
         SendMessageW(GetDlgItem(hwnd, IDC_LAVA), BM_SETCHECK, BST_CHECKED, 0);
