@@ -1,59 +1,61 @@
 # SchematicToCommands
 
-Экспериментальный конвертер классических файлов `.schematic` (MCEdit / WorldEdit, NBT) в команды Bedrock Edition: `/setblock` и `/fill`.
+Experimental converter from classic `.schematic` files (MCEdit / WorldEdit NBT) to Bedrock Edition `/setblock` and `/fill` commands.
 
-Программа не ставит NBT блока. В Bedrock у `/setblock` и `/fill` есть только имя и числовое data-значение, поэтому командные блоки, сундуки и другая механика получают сам блок, но не текст команды и не содержимое.
+The program does not write block NBT. Bedrock `/setblock` and `/fill` only take a name and a numeric data value, so command blocks, chests, and similar blocks are placed as blocks, without command text or contents.
 
-Сборка даёт два файла на каждую архитектуру:
+Russian overview: [README.ru.md](README.ru.md). The longer notes in `docs/` are in Russian.
 
-- `SchematicToCommands.exe` — окно WinAPI
-- `SchematicToCommands_cli.exe` — консоль
+Each architecture produces two programs:
 
-Архитектуры: x64, x86, ARM64, ARM32. Сборки x86 и x64 линкуются с `msvcrt.dll` и помечаются как Windows 7 (subsystem 6.01).
+- `SchematicToCommands_x64.exe` — WinAPI window (also `_x86`, `_ARM64`, `_ARM32`)
+- `SchematicToCommands_cli_x64.exe` — console, with the same architecture suffix
 
-## Быстрый старт
+Architectures: x64, x86, ARM64, ARM32. The x86 and x64 builds link `msvcrt.dll` and are marked for Windows 7 (subsystem 6.01).
 
-Собрать всё:
+## Quick start
+
+Build everything:
 
 ```bat
 scripts\Build_All.bat
 ```
 
-Готовые файлы лежат в `dist\x64`, `dist\x86`, `dist\ARM64`, `dist\ARM32`.
+Binaries land in `dist\x64`, `dist\x86`, `dist\ARM64`, and `dist\ARM32`.
 
-Консоль, относительные координаты, оптимизация включена:
-
-```bat
-dist\x64\SchematicToCommands_cli.exe "C:\path\house.schematic"
-```
-
-Абсолютный угол схемы:
+Console, relative coordinates, optimization on:
 
 ```bat
-dist\x64\SchematicToCommands_cli.exe --absolute 1214 78 -242 house.schematic
+dist\x64\SchematicToCommands_cli_x64.exe "C:\path\house.schematic"
 ```
 
-Сдвиг от исполнителя, клетка `(0,0,0)` схемы станет `~1 ~-1 ~1`:
+Absolute schematic origin:
 
 ```bat
-dist\x64\SchematicToCommands_cli.exe --relative 1 -1 1 house.schematic
+dist\x64\SchematicToCommands_cli_x64.exe --absolute 1214 78 -242 house.schematic
 ```
 
-Оптимизация включена, пока не передан `--no-optimize`. В окне это флажок «Optimization algorithm (deletes blocks inside)» / «Алгоритм оптимизации (удалит блоки внутри)»: габарит заливается целиком, внутренний воздух вырезается следом, и это стирает блоки, которые уже стояли в мире внутри. «Leading slash» / «Слэш перед командой» только решает, писать ли `/` в начале строки.
-
-Проверка самого конвертера, без файла:
+Shift from the executor, so schematic cell `(0,0,0)` becomes `~1 ~-1 ~1`:
 
 ```bat
-dist\x64\SchematicToCommands_cli.exe --self-test
+dist\x64\SchematicToCommands_cli_x64.exe --relative 1 -1 1 house.schematic
 ```
 
-Ожидаемый вывод `self-test ok`.
+Optimization stays on until `--no-optimize`. In the window that checkbox is "Optimization algorithm (deletes blocks inside)" / «Алгоритм оптимизации (удалит блоки внутри)»: the bounding box is filled solid, interior air is carved back, and that erases blocks that already stood in the world. "Leading slash" / «Слэш перед командой» only decides whether each line starts with `/`.
 
-## Документация
+Check the converter without a schematic:
 
-- [Сборка, Windows 7, очистка кэша](docs/sborka.md)
-- [Окно и командная строка](docs/rukovodstvo.md)
-- [Формат .schematic и разбор NBT](docs/format.md)
-- [Команды, координаты, оптимизация](docs/komandy.md)
-- [Палитры блоков Alpha и Pocket](docs/bloki.md)
-- [Библиотека на C++ для других проектов](docs/biblioteka.md)
+```bat
+dist\x64\SchematicToCommands_cli_x64.exe --self-test
+```
+
+Expected output is `self-test ok`.
+
+## Documentation
+
+- [Build, Windows 7, cleaning the cache](docs/sborka.md)
+- [Window and command line](docs/rukovodstvo.md)
+- [`.schematic` format and NBT](docs/format.md)
+- [Commands, coordinates, optimization](docs/komandy.md)
+- [Alpha and Pocket block palettes](docs/bloki.md)
+- [C++ library for other projects](docs/biblioteka.md)
